@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simulado: Injeções, Sinais Vitais, Oxigenoterapia e Drenos — 50 Questões</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--correct:#16a34a;--wrong:#ef4444}
+    *{box-sizing:border-box;font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{margin:0;background:linear-gradient(180deg,#071427 0%,var(--bg) 100%);color:#e6eef6;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:28px}
+    .wrap{width:100%;max-width:980px}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#042028;box-shadow:0 6px 18px rgba(3,7,18,.6)}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(2,6,23,.6);}
+
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit;padding:8px 12px;border-radius:10px;cursor:pointer}
+    button.primary{background:linear-gradient(90deg,var(--accent),#7c3aed);color:#02161a;border:0}
+    button.ghost{background:transparent;border-style:dashed}
+
+    .questions{margin-top:12px}
+    .q{padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.03);background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+    .q h3{margin:0 0 8px 0;font-size:15px}
+    .opts{display:flex;flex-direction:column;gap:6px}
+    label.opt{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+    input[type=radio]{accent-color:var(--accent)}
+
+    .result{margin-top:12px;padding:12px;border-radius:10px;font-weight:700}
+    .result.good{background:linear-gradient(90deg, rgba(22,163,74,0.12), rgba(22,163,74,0.06));border:1px solid rgba(22,163,74,0.14);color:var(--correct)}
+    .result.bad{background:linear-gradient(90deg, rgba(239,68,68,0.08), rgba(239,68,68,0.04));border:1px solid rgba(239,68,68,0.12);color:var(--wrong)}
+
+    .answer-key{margin-top:12px;background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;color:var(--muted);font-size:14px}
+
+    footer{margin-top:14px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+
+    @media (max-width:640px){.logo{width:52px;height:52px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">ENF</div>
+      <div>
+        <h1>Simulado — Injeções, Sinais Vitais, Oxigenoterapia e Drenos (50)</h1>
+        <p class="lead">Responda e confira seu gabarito automaticamente. Clique em "Ver gabarito" para ver respostas corretas.</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <button id="check" class="primary">Verificar respostas</button>
+        <button id="showKey">Ver gabarito</button>
+        <button id="reset">Limpar respostas</button>
+        <button id="print">Imprimir / Salvar PDF</button>
+      </div>
+
+      <div id="questions" class="questions" aria-live="polite"></div>
+
+      <div id="result" class="result" style="display:none"></div>
+
+      <details class="answer-key" id="answerKey" style="display:none">
+        <summary style="cursor:pointer">Gabarito (clique para abrir/fechar)</summary>
+        <div id="keyContent" style="margin-top:8px;padding-left:6px"></div>
+      </details>
+
+      <footer>
+        <div>50 questões • Criado por ChatGPT</div>
+        <div id="scoreSummary"></div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Questões e gabarito — array de objetos
+    const quiz = [
+      {q: 'A via intramuscular deve ser aplicada em qual ângulo?', opts:['15°','30°','45°','90°'], a:3},
+      {q: 'Qual local é menos indicado para IM em adultos?', opts:['Ventroglútea','Deltóide','Dorso-glútea','Vasto lateral'], a:2},
+      {q: 'A via subcutânea é administrada geralmente em:', opts:['15°','45°','90°','120°'], a:1},
+      {q: 'Insulina é administrada por qual via?', opts:['IV','IM','SC','ID'], a:2},
+      {q: 'A via intradérmica é usada para:', opts:['Analgésicos','Insulina','Teste de alergia/PPD','Vitaminas'], a:2},
+      {q: 'A técnica Z é utilizada para:', opts:['Diminuir dor na SC','Evitar refluxo na IM','Testar sensibilidade da pele','Diluir medicamento'], a:1},
+      {q: 'Ao aspirar sangue na IM, deve-se:', opts:['Injetar mesmo assim','Retirar a agulha e reiniciar técnica','Trocar para SC','Aspirar novamente'], a:1},
+      {q: 'O local mais seguro para IM em adultos é:', opts:['Deltóide','Vasto lateral','Dorso-glútea','Glútea posterior'], a:1},
+      {q: 'A injeção ID forma:', opts:['Nódulo','Bexiga (pápula)','Hematoma','Equimose'], a:1},
+      {q: 'Volume máximo recomendado na IM deltóide:', opts:['0,5 mL','1 mL','2 mL','5 mL'], a:2},
+      {q: 'Volume máximo IM ventroglútea:', opts:['1 mL','2 mL','3 mL','5 mL'], a:3},
+      {q: 'Local recomendado para IM em lactentes:', opts:['Deltóide','Vasto lateral','Dorso-glútea','Tríceps'], a:1},
+      {q: 'Que tipo de agulha usar na SC?', opts:['Curta e fina','Longa e grossa','Mais longa que a IM','Sem necessidade de escolha'], a:0},
+      {q: 'Via indicada para vacinação BCG:', opts:['SC','ID','IM','IV'], a:1},
+      {q: 'Se houver empastamento e dor intensa no local da IM:', opts:['Massagear','Aplicar gelo','Registrar e informar','Repetir no mesmo local'], a:2},
+
+      {q: 'PA normal em adultos:', opts:['160×100','140×90','120×80','100×40'], a:2},
+      {q: 'Frequência respiratória normal:', opts:['10–12','12–20','20–40','40–60'], a:1},
+      {q: 'Taquicardia é considerada acima de:', opts:['80 bpm','90 bpm','100 bpm','120 bpm'], a:2},
+      {q: 'Bradicardia é:', opts:['< 80 bpm','< 70 bpm','< 60 bpm','< 50 bpm'], a:2},
+      {q: 'Febre ocorre a partir de:', opts:['37 °C','37,5 °C','38 °C','39 °C'], a:2},
+      {q: 'Aferição de PA deve ser feita com o braço:', opts:['Abaixo do nível do coração','Acima do nível do coração','Na altura do coração','Em qualquer posição'], a:2},
+      {q: 'Hipertensão estágio 1 começa em:', opts:['120×80','130×80','140×90','160×100'], a:2},
+      {q: 'Taquipneia é FR:', opts:['< 12','> 20','> 40','Entre 10 e 20'], a:1},
+      {q: 'Sinal de perfusão periférica reduzida:', opts:['Pele quente','Enchimento capilar > 2s','FR 12','Pupilas dilatadas'], a:1},
+      {q: 'Local mais comum para pulso periférico:', opts:['Femoral','Poplíteo','Carotídeo','Radial'], a:3},
+      {q: 'Em febre alta, espera-se:', opts:['Bradicardia','Taquicardia','FR reduzida','Hipotensão'], a:1},
+      {q: 'Hipotermia:', opts:['< 35°C','< 36°C','< 34°C','< 33°C'], a:0},
+      {q: 'SatO₂ normal:', opts:['70–80%','80–90%','95–100%','100–110%'], a:2},
+      {q: 'É sinal de dor:', opts:['Pupilas contraídas','Bradicardia','Sudorese e taquicardia','FR diminuída'], a:2},
+      {q: 'O pulso filiforme indica:', opts:['Choque','Febre','Normalidade','Dor moderada'], a:0},
+
+      {q: 'Máscara de Venturi fornece:', opts:['Altas concentrações sem controle','FiO₂ precisa e controlada','Somente ar ambiente','Ar comprimido'], a:1},
+      {q: 'Cateter nasal fornece:', opts:['1–6 L/min','10–15 L/min','20 L/min','0–1 L/min'], a:0},
+      {q: 'Umidificação no cateter nasal é recomendada acima de:', opts:['2 L/min','3 L/min','4 L/min','5 L/min'], a:2},
+      {q: 'Pacientes com DPOC não devem receber oxigênio em excesso porque:', opts:['Reduz FR','Aumenta FR','Diminui estímulo respiratório','Aumenta hemoglobina'], a:2},
+      {q: 'Máscara não reinalante oferta até:', opts:['40%','60%','90–100%','20%'], a:2},
+      {q: 'Balão reservatório vazio significa:', opts:['Fluxo adequado','Falha no fluxo','Oxigênio demais','Paciente está ventilando bem'], a:1},
+      {q: 'Umidificador deve ser trocado:', opts:['1x ao dia','3x ao dia','A cada 7 dias','Quando sujo'], a:2},
+      {q: 'Complicação comum da oxigenoterapia sem umidificação:', opts:['Hemorragia','Secura e epistaxe','Hipoglicemia','Hipotensão'], a:1},
+      {q: 'Oxigênio é medicamento e requer:', opts:['Prescrição','Liberado sem prescrição','Pode ser aumentado pelo técnico sem avisar','Não tem contraindicação'], a:0},
+      {q: 'FiO₂ em cateter nasal 2 L/min:', opts:['22%','28%','40%','60%'], a:1},
+
+      {q: 'Dreno de Penrose é:', opts:['Fechado','Aberto','Torácico','De aspiração contínua'], a:1},
+      {q: 'Dreno Portovac funciona por:', opts:['Gravidade','Capilaridade','Vácuo','Pressão positiva'], a:2},
+      {q: 'Dreno torácico deve ficar:', opts:['Acima do tórax','Ao nível do tórax','Abaixo do tórax','Não importa'], a:2},
+      {q: 'Sinal de alarme no dreno torácico:', opts:['Borbulhamento leve','Diminuição gradual de débito','Deslocamento do dreno','Nível da água oscilando'], a:2},
+      {q: 'Em caso de desconexão do dreno:', opts:['Clampear imediatamente','Reintroduzir o dreno','Colocar a ponta na água estéril','Lavar com soro'], a:2},
+      {q: 'Debito purulento no dreno indica:', opts:['Normal','Infecção','Hidratração','Hipotensão'], a:1},
+      {q: 'Em dreno de sucção, o reservatório deve estar:', opts:['Cheio','Parcialmente cheio','Com vácuo ativo','Invertido'], a:2},
+      {q: 'O curativo de dreno deve ser:', opts:['Limpo','Estéril','Reutilizado','Feito sem luva'], a:1},
+      {q: 'Enfermagem deve registrar:', opts:['Apenas saída','Tipo, cor, quantidade e aspecto','Somente cor','Só quando pedido'], a:1},
+      {q: 'Dreno sem débito por horas pode indicar:', opts:['Normalidade','Obstrução','Hidratação','Hipertensão'], a:1}
+    ];
+
+    const qContainer = document.getElementById('questions');
+    const resultBox = document.getElementById('result');
+    const scoreSummary = document.getElementById('scoreSummary');
+    const answerKey = document.getElementById('answerKey');
+    const keyContent = document.getElementById('keyContent');
+
+    function renderQuiz(){
+      qContainer.innerHTML = '';
+      quiz.forEach((item,i)=>{
+        const div = document.createElement('div'); div.className='q';
+        const h = document.createElement('h3'); h.textContent = `${i+1}. ${item.q}`; div.appendChild(h);
+        const opts = document.createElement('div'); opts.className='opts';
+        item.opts.forEach((o,j)=>{
+          const id = `q${i}_o${j}`;
+          const label = document.createElement('label'); label.className='opt';
+          label.htmlFor = id;
+          const radio = document.createElement('input'); radio.type='radio'; radio.name=`q${i}`; radio.id=id; radio.value=j;
+          const span = document.createElement('span'); span.textContent = o;
+          label.appendChild(radio); label.appendChild(span);
+          opts.appendChild(label);
+        });
+        div.appendChild(opts);
+        qContainer.appendChild(div);
+      });
+
+      // populate key
+      keyContent.innerHTML = quiz.map((it,idx)=> `<div><strong>${idx+1}.</strong> ${it.opts[it.a]}</div>`).join('');
+    }
+
+    function checkAnswers(){
+      let correct=0, total=quiz.length; let wrongIds = [];
+      quiz.forEach((item,i)=>{
+        const radios = document.getElementsByName(`q${i}`);
+        let selected = -1;
+        for(const r of radios) if(r.checked) selected = parseInt(r.value);
+        const qDiv = radios[0]?.closest('.q');
+        if(selected === item.a){ correct++; if(qDiv){ qDiv.style.borderColor='rgba(22,163,74,0.25)'; qDiv.style.boxShadow='inset 0 0 0 1px rgba(22,163,74,0.03)'; }} else { wrongIds.push(i+1); if(qDiv){ qDiv.style.borderColor='rgba(239,68,68,0.18)'; qDiv.style.boxShadow='inset 0 0 0 1px rgba(239,68,68,0.02)'; }}
+
+        // visually mark correct/incorrect option
+        if(qDiv){ const labels = qDiv.querySelectorAll('label.opt'); labels.forEach((lab,idxOpt)=>{
+          lab.style.border='1px solid rgba(255,255,255,0.02)'; lab.style.background='transparent';
+          const input = lab.querySelector('input');
+          if(idxOpt === item.a){ lab.style.outline = '2px solid rgba(22,163,74,0.12)'; }
+          if(input.checked && idxOpt !== item.a){ lab.style.outline = '2px solid rgba(239,68,68,0.12)'; }
+        }); }
+      });
+
+      const percent = Math.round((correct/total)*100);
+      resultBox.style.display='block';
+      resultBox.className = 'result ' + (percent>=70 ? 'good' : 'bad');
+      resultBox.textContent = `Acertos: ${correct} / ${total} • ${percent}%`;
+      scoreSummary.textContent = `${correct}/${total} (${percent}%)`;
+      answerKey.style.display='block';
+      return {correct,total,percent,wrongIds};
+    }
+
+    document.getElementById('check').addEventListener('click', ()=>{ checkAnswers(); window.scrollTo({top:0,behavior:'smooth'}); });
+    document.getElementById('showKey').addEventListener('click', ()=>{ answerKey.style.display = answerKey.style.display === 'block' ? 'none' : 'block'; });
+    document.getElementById('reset').addEventListener('click', ()=>{
+      quiz.forEach((_,i)=>{ const radios = document.getElementsByName(`q${i}`); radios.forEach(r=>r.checked=false); const qDiv = document.querySelector(`input[name='q${i}']`)?.closest('.q'); if(qDiv){ qDiv.style.borderColor='rgba(255,255,255,0.03)'; qDiv.style.boxShadow='none'; const labs = qDiv.querySelectorAll('label.opt'); labs.forEach(l=>{ l.style.outline='none'; }); }
+      }); resultBox.style.display='none'; scoreSummary.textContent=''; answerKey.style.display='none'; window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    document.getElementById('print').addEventListener('click', ()=>{ window.print(); });
+
+    // initial render
+    renderQuiz();
+
+  </script>
+</body>
+</html>
